@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "key": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCaQkl3WVOu05qVh0rx9Nn1hTrizLpmODhTdRI7JakxzhwanvG6B3gBL3c9AT0KbCMsZV+4pZ5YK0pE5W/6EF8recHD0wzl2hKOmbx6XD3k9zxGlltgNG2ZVtbVZBZ+dwAlYCsb98vIKEFhUF84SvAVVDFn6OWSG+ISbDL5gQOGSQIDAQAB",
+  "name": "MindForge AI Tracker",
+  "version": "1.0.0",
+  "description": "Track your focus, tab switches, and productivity. Works with MindForge AI dashboard.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "idle",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://identitytoolkit.googleapis.com/*",
+    "https://securetoken.googleapis.com/*",
+    "https://firestore.googleapis.com/*",
+    "https://*.firebaseapp.com/*",
+    "*://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon128.svg"
+  },
+  "icons": {
+    "16": "icons/icon128.svg",
+    "32": "icons/icon128.svg",
+    "48": "icons/icon128.svg",
+    "128": "icons/icon128.svg"
+  },
+  "content_security_policy": {
+    "extension_pages":
+      "script-src 'self'; object-src 'self';"
+  }
+}
+

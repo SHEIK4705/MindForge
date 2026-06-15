@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MindForge AI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="logo">
+        <div class="logo-icon">M</div>
+        <span class="logo-text">MindForge AI</span>
+      </div>
+    </header>
+
+    <!-- Setup Focus Session Form -->
+    <div id="setup-section" class="setup-container">
+      <div class="input-group">
+        <label class="input-label">Focus Goal</label>
+        <select id="focus-category" class="select-input">
+          <option value="Coding">Coding</option>
+          <option value="Studying">Studying</option>
+          <option value="Research">Research</option>
+          <option value="Design">Design</option>
+          <option value="Writing">Writing</option>
+        </select>
+      </div>
+      
+      <div class="input-group">
+        <label class="input-label">Target Duration</label>
+        <select id="focus-duration-select" class="select-input">
+          <option value="25">25 min</option>
+          <option value="50">50 min</option>
+          <option value="60">60 min</option>
+          <option value="custom">Custom (min)</option>
+        </select>
+        <input type="number" id="focus-duration-custom" class="custom-input" min="1" max="480" value="30" style="display: none;" />
+      </div>
+    </div>
+
+    <!-- Active Focus Tracking Stats -->
+    <div id="tracking-section" class="tracking-container" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Session Time</span>
+          <span class="stat-value" id="session-time">0m</span>
+        </div>
+        <div class="stat-card highlight-card">
+          <span class="stat-label">Live Score</span>
+          <span class="stat-value" id="live-score">100</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tab Switches</span>
+          <span class="stat-value" id="tab-switches">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Context Switches</span>
+          <span class="stat-value" id="context-switches">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Idle Time</span>
+          <span class="stat-value" id="idle-time">0m</span>
+        </div>
+        <div class="stat-card focus-card">
+          <span class="stat-label">Focus Mode</span>
+          <span class="stat-value" id="focus-status">OFF</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="focus-btn" id="focus-btn">
+      <span id="focus-btn-text">Start Focus Session</span>
+    </button>
+
+    <!-- Save to Project Brain Section -->
+    <div class="brain-section" id="brain-section">
+      <h3>Save to Project Brain 🧠</h3>
+      <div class="input-group" style="margin-bottom: 8px;">
+        <label class="input-label">Target Project</label>
+        <select id="brain-project-select" class="select-input">
+          <option value="">Loading projects...</option>
+        </select>
+      </div>
+      <div class="input-group" style="margin-bottom: 10px;">
+        <label class="input-label">Resource Type</label>
+        <select id="brain-tag-select" class="select-input">
+          <option value="documentation">Documentation Docs</option>
+          <option value="repository">GitHub Repository</option>
+          <option value="tutorial">Video Tutorial / Course</option>
+          <option value="bookmark">General Bookmark</option>
+        </select>
+      </div>
+      <button class="save-brain-btn" id="save-brain-btn">Save Tab as Resource</button>
+    </div>
+
+    <div class="top-sites" id="top-sites-section" style="display:none;">
+      <h3>Top Sites</h3>
+      <div id="top-sites-list"></div>
+    </div>
+
+    <a class="dashboard-link" href="#" id="open-dashboard">
+      Open Dashboard →
+    </a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
