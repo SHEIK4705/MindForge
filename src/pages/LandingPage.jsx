@@ -5,6 +5,7 @@ import Navbar from '../components/layout/Navbar';
 import {
   HiOutlineLightningBolt, HiOutlineChartBar, HiOutlineShieldCheck,
   HiOutlineStar, HiOutlineEye, HiOutlineClock, HiOutlineArrowRight,
+  HiOutlineDownload, HiOutlineFolderOpen, HiOutlinePuzzle, HiOutlineCheckCircle,
 } from 'react-icons/hi';
 
 const fadeIn = {
@@ -21,12 +22,6 @@ const features = [
   { icon: HiOutlineLightningBolt, title: 'AI Productivity Coach', desc: 'Personalized tips based on your work habits and patterns.' },
   { icon: HiOutlineStar, title: 'Gamification', desc: 'Earn XP, unlock badges, and maintain streaks to stay motivated.' },
   { icon: HiOutlineClock, title: 'Deep Work Sessions', desc: 'Track and optimize your most productive work intervals.' },
-];
-
-const steps = [
-  { num: '01', title: 'Install Extension', desc: 'Add the MindForge Chrome extension to start tracking automatically.' },
-  { num: '02', title: 'Work Naturally', desc: 'The extension quietly monitors your focus, distractions, and deep work.' },
-  { num: '03', title: 'Get Insights', desc: 'View your dashboard, earn XP, and get AI-powered coaching to improve.' },
 ];
 
 const testimonials = [
@@ -78,8 +73,8 @@ export default function LandingPage() {
             <Link to={user ? '/dashboard' : '/signup'} className="btn-primary text-base px-8 py-4 gap-2">
               {user ? 'Go to Dashboard' : 'Get Started Free'} <HiOutlineArrowRight className="w-4 h-4" />
             </Link>
-            <a href="#features" className="btn-secondary text-base px-8 py-4">
-              Learn More
+            <a href="#how-it-works" className="btn-secondary text-base px-8 py-4 gap-2">
+              <HiOutlineDownload className="w-4 h-4" /> Install Extension
             </a>
           </div>
 
@@ -137,34 +132,97 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-24 px-4 bg-white">
+      {/* How It Works & Extension Installation */}
+      <section id="how-it-works" className="py-24 px-4 bg-slate-50">
         <div className="max-w-5xl mx-auto">
           <motion.div {...fadeIn} className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
-              How It <span className="gradient-text">Works</span>
+            <span className="text-xs font-bold text-primary-600 uppercase tracking-widest bg-primary-50 px-3.5 py-1.5 rounded-full">
+              Installation Guide
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mt-4 mb-4">
+              Get Started with the <span className="gradient-text">MindForge Extension</span>
             </h2>
-            <p className="text-lg text-slate-500">Three simple steps to transform your productivity.</p>
+            <p className="text-base text-slate-550 max-w-2xl mx-auto mb-8">
+              MindForge integrates a Chrome extension to track metrics natively. Download the compiled zip and follow these steps to load it into Chrome for free.
+            </p>
+
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <a
+                href="https://github.com/SHEIK4705/MindForge/releases/download/v1.0.0/dist.zip"
+                className="btn-primary px-8 py-4 gap-2 text-base shadow-lg hover:shadow-primary-600/20"
+              >
+                <HiOutlineDownload className="w-5 h-5" /> Download Extension Zip
+              </a>
+              <a
+                href="https://github.com/SHEIK4705/MindForge/releases/tag/v1.0.0"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary px-8 py-4 gap-2 text-base"
+              >
+                View Release on GitHub
+              </a>
+            </div>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {steps.map((step, i) => (
+          {/* Detailed Step-by-Step Grid */}
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            {[
+              {
+                num: '1',
+                icon: HiOutlineDownload,
+                title: 'Download & Extract',
+                desc: 'Click the button above to download the compiled "dist.zip" archive. Extract it to a dedicated folder on your local drive.'
+              },
+              {
+                num: '2',
+                icon: HiOutlinePuzzle,
+                title: 'Enable Developer Mode',
+                desc: 'Open Google Chrome, type "chrome://extensions/" in the address bar, and switch on the "Developer mode" toggle in the top-right.'
+              },
+              {
+                num: '3',
+                icon: HiOutlineFolderOpen,
+                title: 'Load Unpacked Extension',
+                desc: 'Click the "Load unpacked" button in the top-left corner, navigate to the extracted "dist" folder, and select it to install.'
+              }
+            ].map((step, i) => (
               <motion.div
                 key={step.num}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.15 }}
-                className="relative text-center"
+                className="card bg-white border border-slate-100 p-6 relative hover:shadow-glow hover:border-primary-100 transition-all duration-300"
               >
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-500 to-accent-500 rounded-2xl mb-6 shadow-lg">
-                  <span className="text-2xl font-bold text-white">{step.num}</span>
+                <div className="absolute top-4 right-4 text-4xl font-extrabold text-slate-100 select-none">
+                  0{step.num}
                 </div>
-                <h3 className="text-xl font-semibold text-slate-800 mb-3">{step.title}</h3>
+                <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-4 text-primary-600">
+                  <step.icon className="w-6 h-6" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-800 mb-2">{step.title}</h3>
                 <p className="text-sm text-slate-500 leading-relaxed">{step.desc}</p>
               </motion.div>
             ))}
           </div>
+
+          {/* Highlight Verification Box */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="p-6 bg-gradient-to-r from-primary-50/50 to-accent-50/30 border border-primary-100/50 rounded-2xl flex flex-col md:flex-row items-center gap-4 text-center md:text-left"
+          >
+            <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-emerald-500 flex-shrink-0">
+              <HiOutlineCheckCircle className="w-7 h-7" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-800">Stable Extension ID Enabled</h4>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Pre-configured signature mappings secure the extension under the stable ID: <code className="bg-white/80 border border-slate-200/60 px-1.5 py-0.5 rounded font-mono font-semibold text-primary-600 select-all">mfhhnloionmbloediiciafdaaemkdobl</code>. It links and communicates automatically.
+              </p>
+            </div>
+          </motion.div>
         </div>
       </section>
 

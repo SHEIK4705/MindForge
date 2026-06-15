@@ -13,6 +13,7 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
+live url: https://mind-5b678.web.app
 
 ### Firebase Setup
 
@@ -72,16 +73,16 @@ service cloud.firestore {
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 19 + Vite |
-| Styling | Tailwind CSS 3 |
-| Animations | Framer Motion |
-| Charts | Recharts |
-| Auth | Firebase Authentication |
-| Database | Cloud Firestore |
-| Storage | Firebase Storage |
-| Extension | Chrome Manifest V3 |
+| Layer      | Technology              |
+| ---------- | ----------------------- |
+| Frontend   | React 19 + Vite         |
+| Styling    | Tailwind CSS 3          |
+| Animations | Framer Motion           |
+| Charts     | Recharts                |
+| Auth       | Firebase Authentication |
+| Database   | Cloud Firestore         |
+| Storage    | Firebase Storage        |
+| Extension  | Chrome Manifest V3      |
 
 ## Project Structure
 
@@ -134,5 +135,3 @@ mindai/
 5. **Rewards** — Streak trackers, level/XP progression, and unlockable audio/themes.
 6. **Profile** — Activity summaries and badges showcase.
 7. **Settings** — Focus durations, notifications toggles, blocker site lists, and data export.
-
-
