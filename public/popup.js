@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (openDashboardBtn) {
     openDashboardBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      chrome.tabs.create({ url: chrome.runtime.getURL('index.html#/dashboard') });
+      chrome.tabs.create({ url: 'https://mind-5b678.firebaseapp.com/#/dashboard' });
     });
   }
 

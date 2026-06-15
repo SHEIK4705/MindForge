@@ -535,9 +535,12 @@ function updateLiveStats() {
 }
 
 // Listen for messages from popup and React dashboard
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+// Listen for messages from popup and React dashboard
+function handleMessage(message, sender, sendResponse) {
   ensureInitialized().then(() => {
-    if (message.action === 'startFocus') {
+    if (message.action === 'ping') {
+      sendResponse({ status: 'pong' });
+    } else if (message.action === 'startFocus') {
       sessionData.focusMode = true;
       sessionData.sessionStart = Date.now();
       sessionData.tabSwitches = 0;
@@ -660,6 +663,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     } else if (message.action === 'getData') {
       sendResponse({ data: sessionData });
+    } else if (message.action === 'openWorkspace') {
+      const urls = message.urls || [];
+      urls.forEach((url) => {
+        const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+        chrome.tabs.create({ url: fullUrl });
+      });
+      sendResponse({ status: 'opened' });
+    } else if (message.action === 'syncProjects') {
+      chrome.storage.local.set({
+        projectBrainInfo: message.projectBrainInfo
+      }, () => {
+        sendResponse({ status: 'synced' });
+      });
+      return true;
+    } else if (message.action === 'getPendingItems') {
+      chrome.storage.local.get(['pendingBrainItems', 'pendingSessions'], (result) => {
+        sendResponse({
+          pendingBrainItems: result.pendingBrainItems || [],
+          pendingSessions: result.pendingSessions || []
+        });
+      });
+      return true;
+    } else if (message.action === 'clearPendingItems') {
+      chrome.storage.local.set({
+        pendingBrainItems: [],
+        pendingSessions: []
+      }, () => {
+        sendResponse({ status: 'cleared' });
+      });
+      return true;
     } else if (message.action === 'allowTemporaryBypass') {
       const domain = message.domain;
       if (domain) {
@@ -677,4 +710,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
   });
   return true;
-});
+}
+
+chrome.runtime.onMessage.addListener(handleMessage);
+chrome.runtime.onMessageExternal.addListener(handleMessage);

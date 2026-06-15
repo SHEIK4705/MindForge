@@ -128,24 +128,28 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-slate-500 font-semibold">Or continue with</span>
-            </div>
-          </div>
+          {window.location.protocol !== 'chrome-extension:' && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-2 text-slate-500 font-semibold">Or continue with</span>
+                </div>
+              </div>
 
-          <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm py-3 px-4 rounded-xl shadow-xs transition-all active:scale-98"
-          >
-            <FcGoogle className="w-5 h-5 flex-shrink-0" />
-            Continue with Google
-          </button>
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm py-3 px-4 rounded-xl shadow-xs transition-all active:scale-98"
+              >
+                <FcGoogle className="w-5 h-5 flex-shrink-0" />
+                Continue with Google
+              </button>
+            </>
+          )}
         </motion.div>
       </div>
     </div>

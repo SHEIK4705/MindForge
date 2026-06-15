@@ -1,13 +1,22 @@
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import Navbar from '../components/layout/Navbar';
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import Navbar from "../components/layout/Navbar";
 import {
-  HiOutlineLightningBolt, HiOutlineChartBar, HiOutlineShieldCheck,
-  HiOutlineStar, HiOutlineEye, HiOutlineClock, HiOutlineArrowRight,
-  HiOutlineDownload, HiOutlineFolderOpen, HiOutlinePuzzle, HiOutlineCheckCircle,
-  HiOutlineLightBulb, HiOutlineSearch,
-} from 'react-icons/hi';
+  HiOutlineLightningBolt,
+  HiOutlineChartBar,
+  HiOutlineShieldCheck,
+  HiOutlineStar,
+  HiOutlineEye,
+  HiOutlineClock,
+  HiOutlineArrowRight,
+  HiOutlineDownload,
+  HiOutlineFolderOpen,
+  HiOutlinePuzzle,
+  HiOutlineCheckCircle,
+  HiOutlineLightBulb,
+  HiOutlineSearch,
+} from "react-icons/hi";
 
 const fadeIn = {
   initial: { opacity: 0, y: 30 },
@@ -17,20 +26,70 @@ const fadeIn = {
 };
 
 const features = [
-  { icon: HiOutlineEye, title: 'Focus Tracking', desc: 'Monitor your attention span and eliminate distractions in real-time.' },
-  { icon: HiOutlineChartBar, title: 'Smart Analytics', desc: 'Deep insights into your productivity patterns and trends.' },
-  { icon: HiOutlineShieldCheck, title: 'Burnout Detection', desc: 'AI-powered alerts before burnout hits, with break reminders.' },
-  { icon: HiOutlineLightningBolt, title: 'AI Productivity Coach', desc: 'Personalized tips based on your work habits and patterns.' },
-  { icon: HiOutlineStar, title: 'Gamification', desc: 'Earn XP, unlock badges, and maintain streaks to stay motivated.' },
-  { icon: HiOutlineClock, title: 'Deep Work Sessions', desc: 'Track and optimize your most productive work intervals.' },
-  { icon: HiOutlineLightBulb, title: 'Project Brain', desc: 'Save architectural decisions, notes, bookmarks, and references linked directly to your projects.' },
-  { icon: HiOutlineSearch, title: 'Ask Project Brain', desc: 'Query your project timeline with AI-style search and get instant structured answer matches.' },
+  {
+    icon: HiOutlineEye,
+    title: "Focus Tracking",
+    desc: "Monitor your attention span and eliminate distractions in real-time.",
+  },
+  {
+    icon: HiOutlineChartBar,
+    title: "Smart Analytics",
+    desc: "Deep insights into your productivity patterns and trends.",
+  },
+  {
+    icon: HiOutlineShieldCheck,
+    title: "Burnout Detection",
+    desc: "AI-powered alerts before burnout hits, with break reminders.",
+  },
+  {
+    icon: HiOutlineLightningBolt,
+    title: "AI Productivity Coach",
+    desc: "Personalized tips based on your work habits and patterns.",
+  },
+  {
+    icon: HiOutlineStar,
+    title: "Gamification",
+    desc: "Earn XP, unlock badges, and maintain streaks to stay motivated.",
+  },
+  {
+    icon: HiOutlineClock,
+    title: "Deep Work Sessions",
+    desc: "Track and optimize your most productive work intervals.",
+  },
+  {
+    icon: HiOutlineLightBulb,
+    title: "Project Brain",
+    desc: "Save architectural decisions, notes, bookmarks, and references linked directly to your projects.",
+  },
+  {
+    icon: HiOutlineSearch,
+    title: "Ask Project Brain",
+    desc: "Query your project timeline with AI-style search and get instant structured answer matches.",
+  },
 ];
 
 const testimonials = [
-  { name: 'Sarah Chen', role: 'Software Engineer', quote: 'MindForge helped me increase my deep work time by 40%. The gamification keeps me motivated every day.', avatar: 'SC' },
-  { name: 'Alex Rivera', role: 'Product Designer', quote: 'The burnout detection literally saved me. I didn\'t realize how many hours I was working without breaks.', avatar: 'AR' },
-  { name: 'James Wu', role: 'Data Scientist', quote: 'Best productivity tool I\'ve used. The AI coach insights about my optimal work hours were eye-opening.', avatar: 'JW' },
+  {
+    name: "Sarah Chen",
+    role: "Software Engineer",
+    quote:
+      "MindForge helped me increase my deep work time by 40%. The gamification keeps me motivated every day.",
+    avatar: "SC",
+  },
+  {
+    name: "Alex Rivera",
+    role: "Product Designer",
+    quote:
+      "The burnout detection literally saved me. I didn't realize how many hours I was working without breaks.",
+    avatar: "AR",
+  },
+  {
+    name: "James Wu",
+    role: "Data Scientist",
+    quote:
+      "Best productivity tool I've used. The AI coach insights about my optimal work hours were eye-opening.",
+    avatar: "JW",
+  },
 ];
 
 export default function LandingPage() {
@@ -63,23 +122,28 @@ export default function LandingPage() {
           </motion.div>
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-slate-900 leading-tight mb-6">
-            Master Your Focus.{' '}
+            Master Your Focus.{" "}
             <span className="gradient-text">Forge Your Mind.</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-            MindForge AI tracks your focus, detects burnout, and uses gamification
-            to help you achieve peak cognitive productivity — every single day.
+            MindForge AI tracks your focus, detects burnout, and uses
+            gamification to help you achieve peak cognitive productivity — every
+            single day.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to={user ? '/dashboard' : '/signup'} className="btn-primary text-base px-8 py-4 gap-2">
-              {user ? 'Go to Dashboard' : 'Get Started Free'} <HiOutlineArrowRight className="w-4 h-4" />
+            <Link
+              to={user ? "/dashboard" : "/signup"}
+              className="btn-primary text-base px-8 py-4 gap-2"
+            >
+              {user ? "Go to Dashboard" : "Get Started Free"}{" "}
+              <HiOutlineArrowRight className="w-4 h-4" />
             </Link>
             <button
               onClick={() => {
-                const el = document.getElementById('how-it-works');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                const el = document.getElementById("how-it-works");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
               }}
               className="btn-secondary text-base px-8 py-4 gap-2 flex items-center justify-center"
             >
@@ -95,9 +159,9 @@ export default function LandingPage() {
             className="grid grid-cols-3 gap-8 mt-16 max-w-md mx-auto"
           >
             {[
-              { value: '10K+', label: 'Users' },
-              { value: '2M+', label: 'Sessions' },
-              { value: '40%', label: 'Focus Boost' },
+              { value: "10K+", label: "Users" },
+              { value: "2M+", label: "Sessions" },
+              { value: "40%", label: "Focus Boost" },
             ].map((stat) => (
               <div key={stat.label}>
                 <p className="text-2xl font-bold gradient-text">{stat.value}</p>
@@ -113,7 +177,8 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <motion.div {...fadeIn} className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
-              Everything You Need to <span className="gradient-text">Stay Focused</span>
+              Everything You Need to{" "}
+              <span className="gradient-text">Stay Focused</span>
             </h2>
             <p className="text-lg text-slate-500 max-w-2xl mx-auto">
               Powerful tools designed to help you work smarter, not harder.
@@ -133,8 +198,12 @@ export default function LandingPage() {
                 <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary-100 transition-colors">
                   <f.icon className="w-6 h-6 text-primary-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{f.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{f.desc}</p>
+                <h3 className="text-lg font-semibold text-slate-800 mb-2">
+                  {f.title}
+                </h3>
+                <p className="text-sm text-slate-500 leading-relaxed">
+                  {f.desc}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -149,10 +218,13 @@ export default function LandingPage() {
               Installation Guide
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mt-4 mb-4">
-              Get Started with the <span className="gradient-text">MindForge Extension</span>
+              Get Started with the{" "}
+              <span className="gradient-text">MindForge Extension</span>
             </h2>
             <p className="text-base text-slate-550 max-w-2xl mx-auto mb-8">
-              MindForge integrates a Chrome extension to track metrics natively. Download the compiled zip and follow these steps to load it into Chrome for free.
+              MindForge integrates a Chrome extension to track metrics natively.
+              Download the compiled zip and follow these steps to load it into
+              Chrome for free.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -174,26 +246,32 @@ export default function LandingPage() {
           </motion.div>
 
           {/* Detailed Step-by-Step Grid */}
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="grid md:grid-cols-4 gap-6 mb-12">
             {[
               {
-                num: '1',
+                num: "1",
                 icon: HiOutlineDownload,
-                title: 'Download & Extract',
-                desc: 'Click the button above to download the compiled "mindforge-extension.zip" archive. Extract it to a dedicated folder on your local drive.'
+                title: "Download & Extract",
+                desc: 'Click the button above to download the compiled "mindforge-extension.zip" archive. Extract it to a dedicated folder on your local drive.',
               },
               {
-                num: '2',
+                num: "2",
                 icon: HiOutlinePuzzle,
-                title: 'Enable Developer Mode',
-                desc: 'Open Google Chrome, type "chrome://extensions/" in the address bar, and switch on the "Developer mode" toggle in the top-right.'
+                title: "Enable Developer Mode",
+                desc: 'Open Google Chrome, type "chrome://extensions/" in the address bar, and switch on the "Developer mode" toggle in the top-right.',
               },
               {
-                num: '3',
+                num: "3",
                 icon: HiOutlineFolderOpen,
-                title: 'Load Unpacked Extension',
-                desc: 'Click the "Load unpacked" button in the top-left corner, navigate to the extracted extension folder, and select it to install.'
-              }
+                title: "Load Unpacked Extension",
+                desc: 'Click the "Load unpacked" button in the top-left corner, navigate to the extracted extension folder, and select it to install.',
+              },
+              {
+                num: "4",
+                icon: HiOutlineStar,
+                title: "Pin to Toolbar",
+                desc: 'Click the Puzzle icon (🧩) in your Chrome toolbar, find "MindForge", and click the Pin icon next to it to make it always visible. Open popup and click Start Focus Session to track your productivity.',
+              },
             ].map((step, i) => (
               <motion.div
                 key={step.num}
@@ -209,8 +287,12 @@ export default function LandingPage() {
                 <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-4 text-primary-600">
                   <step.icon className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-800 mb-2">{step.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{step.desc}</p>
+                <h3 className="text-lg font-bold text-slate-800 mb-2">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-slate-500 leading-relaxed">
+                  {step.desc}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -226,9 +308,16 @@ export default function LandingPage() {
               <HiOutlineCheckCircle className="w-7 h-7" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-800">Stable Extension ID Enabled</h4>
+              <h4 className="text-sm font-bold text-slate-800">
+                Stable Extension ID Enabled
+              </h4>
               <p className="text-xs text-slate-500 mt-0.5">
-                Pre-configured signature mappings secure the extension under the stable ID: <code className="bg-white/80 border border-slate-200/60 px-1.5 py-0.5 rounded font-mono font-semibold text-primary-600 select-all">mfhhnloionmbloediiciafdaaemkdobl</code>. It links and communicates automatically.
+                Pre-configured signature mappings secure the extension under the
+                stable ID:{" "}
+                <code className="bg-white/80 border border-slate-200/60 px-1.5 py-0.5 rounded font-mono font-semibold text-primary-600 select-all">
+                  mfhhnloionmbloediiciafdaaemkdobl
+                </code>
+                . It links and communicates automatically.
               </p>
             </div>
           </motion.div>
@@ -243,16 +332,33 @@ export default function LandingPage() {
               Level Up Your <span className="gradient-text">Productivity</span>
             </h2>
             <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-              Stay motivated with our gamification system. Earn XP, unlock badges, and compete with yourself.
+              Stay motivated with our gamification system. Earn XP, unlock
+              badges, and compete with yourself.
             </p>
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: '⚡', title: 'Earn XP', desc: '50 XP per focus session, 100 XP for challenges' },
-              { icon: '🏆', title: 'Unlock Badges', desc: '8 unique badges for different achievements' },
-              { icon: '🔥', title: 'Build Streaks', desc: 'Daily and weekly streaks with fire indicators' },
-              { icon: '🎁', title: 'Unlock Rewards', desc: 'Themes, music, and advanced features' },
+              {
+                icon: "⚡",
+                title: "Earn XP",
+                desc: "50 XP per focus session, 100 XP for challenges",
+              },
+              {
+                icon: "🏆",
+                title: "Unlock Badges",
+                desc: "8 unique badges for different achievements",
+              },
+              {
+                icon: "🔥",
+                title: "Build Streaks",
+                desc: "Daily and weekly streaks with fire indicators",
+              },
+              {
+                icon: "🎁",
+                title: "Unlock Rewards",
+                desc: "Themes, music, and advanced features",
+              },
             ].map((item, i) => (
               <motion.div
                 key={item.title}
@@ -263,7 +369,9 @@ export default function LandingPage() {
                 className="card text-center hover:shadow-glow hover:border-primary-100"
               >
                 <span className="text-4xl mb-4 block">{item.icon}</span>
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{item.title}</h3>
+                <h3 className="text-lg font-semibold text-slate-800 mb-2">
+                  {item.title}
+                </h3>
                 <p className="text-sm text-slate-500">{item.desc}</p>
               </motion.div>
             ))}
@@ -290,13 +398,19 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="card"
               >
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">"{t.quote}"</p>
+                <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                  "{t.quote}"
+                </p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full flex items-center justify-center">
-                    <span className="text-white text-sm font-semibold">{t.avatar}</span>
+                    <span className="text-white text-sm font-semibold">
+                      {t.avatar}
+                    </span>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{t.name}</p>
+                    <p className="text-sm font-semibold text-slate-800">
+                      {t.name}
+                    </p>
                     <p className="text-xs text-slate-400">{t.role}</p>
                   </div>
                 </div>
@@ -313,10 +427,15 @@ export default function LandingPage() {
             Ready to Forge Your Mind?
           </h2>
           <p className="text-lg text-primary-100 mb-10">
-            Join thousands of professionals who have transformed their productivity with MindForge AI.
+            Join thousands of professionals who have transformed their
+            productivity with MindForge AI.
           </p>
-          <Link to={user ? '/dashboard' : '/signup'} className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-700 font-semibold rounded-lg hover:bg-primary-50 transition-all text-lg shadow-lg">
-            {user ? 'Go to Dashboard' : 'Start for Free'} <HiOutlineArrowRight />
+          <Link
+            to={user ? "/dashboard" : "/signup"}
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-700 font-semibold rounded-lg hover:bg-primary-50 transition-all text-lg shadow-lg"
+          >
+            {user ? "Go to Dashboard" : "Start for Free"}{" "}
+            <HiOutlineArrowRight />
           </Link>
         </motion.div>
       </section>
@@ -333,25 +452,39 @@ export default function LandingPage() {
             </div>
             <div className="flex gap-6 text-sm text-slate-400">
               <button
-                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() =>
+                  document
+                    .getElementById("features")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="hover:text-white transition-colors"
               >
                 Features
               </button>
               <button
-                onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() =>
+                  document
+                    .getElementById("how-it-works")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="hover:text-white transition-colors"
               >
                 How It Works
               </button>
               <button
-                onClick={() => document.getElementById('gamification')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() =>
+                  document
+                    .getElementById("gamification")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="hover:text-white transition-colors"
               >
                 Gamification
               </button>
             </div>
-            <p className="text-sm text-slate-500">© 2026 MindForge AI. All rights reserved.</p>
+            <p className="text-sm text-slate-500">
+              © 2026 MindForge AI. All rights reserved.
+            </p>
           </div>
         </div>
       </footer>

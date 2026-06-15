@@ -320,6 +320,7 @@ function getAIAnswer(query, items) {
 
 export default function ProjectBrainPage() {
   const { user } = useAuth();
+  const EXTENSION_ID = "mfhhnloionmbloediiciafdaaemkdobl";
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [brainItems, setBrainItems] = useState([]);
@@ -401,6 +402,26 @@ export default function ProjectBrainPage() {
           projects: projects.map((p) => ({ id: p.id, name: p.name })),
         },
       });
+    } else if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
+      try {
+        chrome.runtime.sendMessage(
+          EXTENSION_ID,
+          {
+            action: "syncProjects",
+            projectBrainInfo: {
+              selectedProjectId,
+              projects: projects.map((p) => ({ id: p.id, name: p.name })),
+            },
+          },
+          () => {
+            if (chrome.runtime.lastError) {
+              // Ignore connection error
+            }
+          }
+        );
+      } catch (e) {
+        // Safe catch
+      }
     }
   }, [selectedProjectId, projects]);
 
@@ -473,6 +494,52 @@ export default function ProjectBrainPage() {
             }
           }
         });
+      } else if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
+        try {
+          chrome.runtime.sendMessage(
+            EXTENSION_ID,
+            { action: "getPendingItems" },
+            async (response) => {
+              if (chrome.runtime.lastError || !response) return;
+              const pending = response.pendingBrainItems || [];
+              if (pending.length > 0) {
+                let count = 0;
+                for (const item of pending) {
+                  try {
+                    const exists = projects.some((p) => p.id === item.projectId);
+                    const targetProjId = exists ? item.projectId : projects[0].id;
+
+                    await addBrainItem(user.uid, targetProjId, "resource", {
+                      title: item.title,
+                      url: item.url,
+                      tag: item.tag || "bookmark",
+                      description:
+                        item.description || "Saved from browser extension",
+                    });
+                    count++;
+                  } catch (e) {
+                    console.error("Failed to sync external extension brain item:", e);
+                  }
+                }
+                
+                chrome.runtime.sendMessage(EXTENSION_ID, { action: "clearPendingItems" });
+                
+                if (count > 0) {
+                  toast.success(
+                    `Synced ${count} saved resource(s) from extension!`,
+                  );
+                  const updated = await getProjectBrainItems(
+                    user.uid,
+                    selectedProjectId,
+                  );
+                  setBrainItems(updated);
+                }
+              }
+            }
+          );
+        } catch (e) {
+          // Safe catch
+        }
       }
     }
 

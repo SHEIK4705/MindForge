@@ -402,7 +402,8 @@ chrome://extensions
 4. Enable **Developer mode**.
 5. Click **Load unpacked**.
 6. Select the extracted extension folder.
-7. The extension will connect to the MindForge dashboard.
+7. Click the **Puzzle icon** (🧩) in your Chrome toolbar, find **MindForge**, and click the **Pin** icon to make it visible.
+8. The extension is now ready to use and will connect to your dashboard!
 
 ---
 

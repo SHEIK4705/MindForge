@@ -15,6 +15,7 @@ import {
   getRewards,
   addXP,
   checkAndAwardDailyChallenges,
+  checkAndAwardSessionBadges,
 } from "../services/rewardService";
 import {
   calculateFocusScore,
@@ -55,6 +56,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [activeSession, setActiveSession] = useState(null);
   const [elapsedText, setElapsedText] = useState("00:00");
+  const [extensionConnected, setExtensionConnected] = useState(false);
+  const EXTENSION_ID = "mfhhnloionmbloediiciafdaaemkdobl";
 
   // Custom workspace list saved in local storage
   const [savedWorkspaces, setSavedWorkspaces] = useState([]);
@@ -121,6 +124,42 @@ export default function DashboardPage() {
       clearTimeout(timer);
     };
   }, [fetchData]);
+
+  // Check extension connection on mount (webpage external connectable ping check)
+  useEffect(() => {
+    if (window.location.protocol === "chrome-extension:") {
+      setExtensionConnected(true);
+      return;
+    }
+
+    if (
+      typeof chrome !== "undefined" &&
+      chrome.runtime &&
+      chrome.runtime.sendMessage
+    ) {
+      const checkConnection = () => {
+        try {
+          chrome.runtime.sendMessage(
+            EXTENSION_ID,
+            { action: "ping" },
+            (response) => {
+              if (chrome.runtime.lastError) {
+                setExtensionConnected(false);
+              } else if (response?.status === "pong") {
+                setExtensionConnected(true);
+              }
+            },
+          );
+        } catch (e) {
+          setExtensionConnected(false);
+        }
+      };
+
+      checkConnection();
+      const interval = setInterval(checkConnection, 5000); // Poll extension presence
+      return () => clearInterval(interval);
+    }
+  }, []);
 
   // Load Saved Workspaces from Extension Storage
   useEffect(() => {
@@ -190,55 +229,41 @@ export default function DashboardPage() {
     }
   }, [sessions.length, brainItems.length, user?.uid]);
 
-  // Sync Extension local storage sessions to Firestore if any exist
+  // Sync Extension pending sessions & brain items (both storage and external extension web sync)
   useEffect(() => {
     if (!user) return;
-    if (
-      typeof chrome !== "undefined" &&
-      chrome.storage &&
-      chrome.storage.local
-    ) {
-      chrome.storage.local.get(["pendingSessions"], async (result) => {
-        const pending = result.pendingSessions || [];
-        if (pending.length > 0) {
-          for (const s of pending) {
-            try {
-              const formattedSession = {
-                ...s,
-                createdAt: new Date(s.createdAt),
-              };
-              await addSession(user.uid, formattedSession);
-              await addXP(user.uid, 50);
-            } catch (e) {
-              console.error("Failed to sync session:", e);
-            }
-          }
-          chrome.storage.local.set({ pendingSessions: [] });
-          toast.success(
-            `Synced ${pending.length} focus session(s) from extension!`,
-          );
-          fetchData();
-        }
-      });
-    }
-  }, [user, fetchData]);
 
-  // Sync Extension local storage brain items to Firestore if any exist
-  useEffect(() => {
-    if (!user) return;
-    if (
-      typeof chrome !== "undefined" &&
-      chrome.storage &&
-      chrome.storage.local
-    ) {
-      chrome.storage.local.get(["pendingBrainItems"], async (result) => {
-        const pending = result.pendingBrainItems || [];
-        if (pending.length > 0) {
+    const syncPendingData = async (
+      pendingSessionsList,
+      pendingBrainItemsList,
+    ) => {
+      let sessionsCount = 0;
+      let brainCount = 0;
+
+      // 1. Sync Sessions
+      if (pendingSessionsList.length > 0) {
+        for (const s of pendingSessionsList) {
           try {
-            const fetchedProjects = await getUserProjects(user.uid);
-            if (fetchedProjects.length > 0) {
-              let count = 0;
-              for (const item of pending) {
+            const formattedSession = {
+              ...s,
+              createdAt: new Date(s.createdAt),
+            };
+            await addSession(user.uid, formattedSession);
+            await addXP(user.uid, 50);
+            sessionsCount++;
+          } catch (e) {
+            console.error("Failed to sync session:", e);
+          }
+        }
+      }
+
+      // 2. Sync Brain Items
+      if (pendingBrainItemsList.length > 0) {
+        try {
+          const fetchedProjects = await getUserProjects(user.uid);
+          if (fetchedProjects.length > 0) {
+            for (const item of pendingBrainItemsList) {
+              try {
                 const exists = fetchedProjects.some(
                   (p) => p.id === item.projectId,
                 );
@@ -252,81 +277,190 @@ export default function DashboardPage() {
                   description:
                     item.description || "Saved from browser extension",
                 });
-                count++;
-              }
-              chrome.storage.local.set({ pendingBrainItems: [] });
-              if (count > 0) {
-                toast.success(
-                  `Synced ${count} saved resource(s) from extension!`,
-                );
+                brainCount++;
+              } catch (e) {
+                console.error("Failed to sync brain item:", e);
               }
             }
-          } catch (err) {
-            console.error(
-              "Failed to sync pending brain items on dashboard:",
-              err,
-            );
           }
+        } catch (err) {
+          console.error("Failed to fetch user projects for sync:", err);
         }
-      });
-    }
-  }, [user]);
+      }
 
-  // Sync live tracking active sessions from chrome storage local & active intervals
-  useEffect(() => {
-    let interval;
+      if (sessionsCount > 0 || brainCount > 0) {
+        if (sessionsCount > 0)
+          toast.success(
+            `Synced ${sessionsCount} focus session(s) from extension!`,
+          );
+        if (brainCount > 0)
+          toast.success(
+            `Synced ${brainCount} saved resource(s) from extension!`,
+          );
+        fetchData();
+      }
+    };
+
     if (
       typeof chrome !== "undefined" &&
       chrome.storage &&
       chrome.storage.local
     ) {
-      // Get initial state
-      chrome.storage.local.get(["syncedData"], (result) => {
-        if (result.syncedData?.focusMode) {
-          setActiveSession(result.syncedData);
-        } else {
-          setActiveSession(null);
-        }
-      });
+      // Internal Extension context storage read
+      chrome.storage.local.get(
+        ["pendingSessions", "pendingBrainItems"],
+        async (result) => {
+          const pendingS = result.pendingSessions || [];
+          const pendingB = result.pendingBrainItems || [];
+          if (pendingS.length > 0 || pendingB.length > 0) {
+            await syncPendingData(pendingS, pendingB);
+            chrome.storage.local.set({
+              pendingSessions: [],
+              pendingBrainItems: [],
+            });
+          }
+        },
+      );
+    } else if (
+      extensionConnected &&
+      typeof chrome !== "undefined" &&
+      chrome.runtime &&
+      chrome.runtime.sendMessage
+    ) {
+      // External web page connectable sync
+      try {
+        chrome.runtime.sendMessage(
+          EXTENSION_ID,
+          { action: "getPendingItems" },
+          async (response) => {
+            if (chrome.runtime.lastError || !response) return;
+            const pendingS = response.pendingSessions || [];
+            const pendingB = response.pendingBrainItems || [];
+            if (pendingS.length > 0 || pendingB.length > 0) {
+              await syncPendingData(pendingS, pendingB);
+              chrome.runtime.sendMessage(EXTENSION_ID, {
+                action: "clearPendingItems",
+              });
+            }
+          },
+        );
+      } catch (e) {
+        console.error("External pending items sync failed:", e);
+      }
+    }
+  }, [user, extensionConnected, fetchData]);
 
-      // Listen to real-time changes
-      const handleStorageChange = (changes, areaName) => {
-        if (areaName === "local" && changes.syncedData) {
-          const newData = changes.syncedData.newValue;
-          if (newData?.focusMode) {
-            setActiveSession(newData);
+  // Sync live tracking active sessions from chrome storage local or external extension or fallback
+  useEffect(() => {
+    let interval;
+    if (window.location.protocol === "chrome-extension:") {
+      if (
+        typeof chrome !== "undefined" &&
+        chrome.storage &&
+        chrome.storage.local
+      ) {
+        // Get initial state
+        chrome.storage.local.get(["syncedData"], (result) => {
+          if (result.syncedData?.focusMode) {
+            setActiveSession(result.syncedData);
           } else {
             setActiveSession(null);
           }
+        });
+
+        // Listen to real-time changes
+        const handleStorageChange = (changes, areaName) => {
+          if (areaName === "local" && changes.syncedData) {
+            const newData = changes.syncedData.newValue;
+            if (newData?.focusMode) {
+              setActiveSession(newData);
+            } else {
+              setActiveSession(null);
+            }
+          }
+        };
+
+        chrome.storage.onChanged.addListener(handleStorageChange);
+
+        // Query live background state every 2 seconds to reflect real-time switches/idle metrics immediately
+        interval = setInterval(() => {
+          chrome.runtime.sendMessage({ action: "getData" }, (response) => {
+            if (response?.data && response.data.focusMode) {
+              const duration = response.data.sessionStart
+                ? Math.round(
+                    (Date.now() - response.data.sessionStart) / 1000 / 60,
+                  )
+                : 0;
+
+              setActiveSession({
+                ...response.data,
+                sessionDuration: duration,
+              });
+            }
+          });
+        }, 2000);
+
+        return () => {
+          chrome.storage.onChanged.removeListener(handleStorageChange);
+          clearInterval(interval);
+        };
+      }
+    } else if (extensionConnected) {
+      // External webpage sync polling active session state from the extension
+      const queryExtensionState = () => {
+        if (
+          typeof chrome !== "undefined" &&
+          chrome.runtime &&
+          chrome.runtime.sendMessage
+        ) {
+          try {
+            chrome.runtime.sendMessage(
+              EXTENSION_ID,
+              { action: "getData" },
+              (response) => {
+                if (chrome.runtime.lastError) {
+                  setExtensionConnected(false);
+                  return;
+                }
+                if (response?.data && response.data.focusMode) {
+                  const duration = response.data.sessionStart
+                    ? Math.round(
+                        (Date.now() - response.data.sessionStart) / 1000 / 60,
+                      )
+                    : 0;
+                  setActiveSession({
+                    ...response.data,
+                    sessionDuration: duration,
+                  });
+                } else {
+                  setActiveSession(null);
+                }
+              },
+            );
+          } catch (e) {
+            console.error("External extension poll error:", e);
+          }
         }
       };
 
-      chrome.storage.onChanged.addListener(handleStorageChange);
-
-      // Query live background state every 2 seconds to reflect real-time switches/idle metrics immediately
-      interval = setInterval(() => {
-        chrome.runtime.sendMessage({ action: "getData" }, (response) => {
-          if (response?.data && response.data.focusMode) {
-            const duration = response.data.sessionStart
-              ? Math.round(
-                  (Date.now() - response.data.sessionStart) / 1000 / 60,
-                )
-              : 0;
-
-            setActiveSession({
-              ...response.data,
-              sessionDuration: duration,
-            });
+      queryExtensionState();
+      interval = setInterval(queryExtensionState, 2000);
+      return () => clearInterval(interval);
+    } else {
+      // Fallback: load local active session from localStorage if present
+      const localSession = localStorage.getItem("localActiveSession");
+      if (localSession) {
+        try {
+          const parsed = JSON.parse(localSession);
+          if (parsed && parsed.focusMode) {
+            setActiveSession(parsed);
           }
-        });
-      }, 2000);
-
-      return () => {
-        chrome.storage.onChanged.removeListener(handleStorageChange);
-        clearInterval(interval);
-      };
+        } catch (e) {
+          console.error("Failed to load local active session:", e);
+        }
+      }
     }
-  }, []);
+  }, [extensionConnected]);
 
   // Format active session elapsed time
   useEffect(() => {
@@ -349,7 +483,49 @@ export default function DashboardPage() {
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [activeSession]);
+  }, [activeSession?.sessionStart]);
+
+  // Visibility tracking for simulated distractions when chrome extension is not installed/connected
+  useEffect(() => {
+    if (window.location.protocol === "chrome-extension:") return;
+    if (extensionConnected) return;
+    if (!activeSession) return;
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        // User left the tab, record as distraction
+        setActiveSession((prev) => {
+          if (!prev) return null;
+          const updated = {
+            ...prev,
+            tabSwitches: (prev.tabSwitches || 0) + 1,
+            distractingContextSwitches:
+              (prev.distractingContextSwitches || 0) + 1,
+            contextStabilityScore: Math.max(
+              0,
+              (prev.contextStabilityScore !== undefined
+                ? prev.contextStabilityScore
+                : 100) - 10,
+            ),
+          };
+          localStorage.setItem("localActiveSession", JSON.stringify(updated));
+          return updated;
+        });
+        toast.error(
+          "Focus lost! Try to stay on this page to maximize stability score.",
+          {
+            icon: "⚠️",
+            id: "visibility-distraction-toast",
+          },
+        );
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [activeSession ? true : false]);
 
   const handleStartSession = () => {
     let targetDuration = parseInt(focusDurationOption);
@@ -357,7 +533,7 @@ export default function DashboardPage() {
       targetDuration = parseInt(customDuration) || 30;
     }
 
-    if (typeof chrome !== "undefined" && chrome.runtime) {
+    if (window.location.protocol === "chrome-extension:") {
       chrome.runtime.sendMessage(
         {
           action: "startFocus",
@@ -370,35 +546,206 @@ export default function DashboardPage() {
           }
         },
       );
+    } else if (
+      extensionConnected &&
+      typeof chrome !== "undefined" &&
+      chrome.runtime &&
+      chrome.runtime.sendMessage
+    ) {
+      try {
+        chrome.runtime.sendMessage(
+          EXTENSION_ID,
+          {
+            action: "startFocus",
+            category: focusCategory,
+            targetDuration: targetDuration,
+          },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              toast.error(
+                "Failed to start session on extension. Using local fallback.",
+              );
+              startLocalFallbackSession(targetDuration);
+            } else if (response?.status === "started") {
+              toast.success("Focus session started on extension!");
+            }
+          },
+        );
+      } catch (e) {
+        startLocalFallbackSession(targetDuration);
+      }
     } else {
-      toast.error("MindForge chrome extension is required to start sessions.");
+      // Standalone Fallback Focus Session Start
+      startLocalFallbackSession(targetDuration);
     }
   };
 
-  const handleStopSession = () => {
-    if (typeof chrome !== "undefined" && chrome.runtime) {
+  const startLocalFallbackSession = (targetDuration) => {
+    const newLocalSession = {
+      focusMode: true,
+      category: focusCategory,
+      targetDuration: targetDuration,
+      sessionStart: Date.now(),
+      activeTab: window.location.hostname || "mind-5b678.firebaseapp.com",
+      contextStabilityScore: 100,
+      idleTime: 0,
+      tabSwitches: 0,
+      productiveContextSwitches: 0,
+      distractingContextSwitches: 0,
+      workflowTimeline: [
+        {
+          domain: window.location.hostname || "mind-5b678.firebaseapp.com",
+          category: focusCategory,
+          duration: 0,
+        },
+      ],
+    };
+    setActiveSession(newLocalSession);
+    localStorage.setItem("localActiveSession", JSON.stringify(newLocalSession));
+    toast.success("Local focus session started!");
+  };
+
+  const handleStopSession = async () => {
+    if (window.location.protocol === "chrome-extension:") {
       chrome.runtime.sendMessage({ action: "stopFocus" }, (response) => {
         if (response?.status === "stopped") {
           toast.success("Focus session completed!");
           fetchData();
         }
       });
+    } else if (
+      extensionConnected &&
+      typeof chrome !== "undefined" &&
+      chrome.runtime &&
+      chrome.runtime.sendMessage
+    ) {
+      try {
+        chrome.runtime.sendMessage(
+          EXTENSION_ID,
+          { action: "stopFocus" },
+          async (response) => {
+            if (chrome.runtime.lastError) {
+              await stopLocalFallbackSession();
+            } else if (response?.status === "stopped") {
+              toast.success("Focus session completed!");
+              fetchData();
+            }
+          },
+        );
+      } catch (e) {
+        await stopLocalFallbackSession();
+      }
     } else {
-      toast.error("MindForge chrome extension is required to stop sessions.");
+      // Standalone Fallback Focus Session Stop
+      await stopLocalFallbackSession();
+    }
+  };
+
+  const stopLocalFallbackSession = async () => {
+    if (!activeSession) return;
+    try {
+      const elapsedMinutes = activeSession.sessionStart
+        ? Math.max(
+            1,
+            Math.round((Date.now() - activeSession.sessionStart) / 1000 / 60),
+          )
+        : 1;
+
+      const completedSession = {
+        category: activeSession.category || "Productivity",
+        targetDuration: activeSession.targetDuration || 25,
+        deepWorkTime: Math.max(
+          1,
+          elapsedMinutes - (activeSession.idleTime || 0),
+        ),
+        idleTime: activeSession.idleTime || 0,
+        tabSwitches: activeSession.tabSwitches || 0,
+        productiveContextSwitches: activeSession.productiveContextSwitches || 0,
+        distractingContextSwitches:
+          activeSession.distractingContextSwitches || 0,
+        contextStabilityScore:
+          activeSession.contextStabilityScore !== undefined
+            ? activeSession.contextStabilityScore
+            : 100,
+        focusScore: liveFocusScore,
+        createdAt: new Date(),
+        workflowTimeline: (activeSession.workflowTimeline || []).map(
+          (t, idx) =>
+            idx === 0
+              ? {
+                  ...t,
+                  duration: Math.max(
+                    1,
+                    elapsedMinutes - (activeSession.idleTime || 0),
+                  ),
+                }
+              : t,
+        ),
+        domainTimes: {
+          [window.location.hostname || "mind-5b678.firebaseapp.com"]: Math.max(
+            1,
+            elapsedMinutes - (activeSession.idleTime || 0),
+          ),
+        },
+      };
+
+      if (user?.uid) {
+        await addSession(user.uid, completedSession);
+        await addXP(user.uid, 50);
+        toast.success("Focus session completed! +50 XP ⚡");
+      } else {
+        toast.success("Focus session completed!");
+      }
+
+      setActiveSession(null);
+      localStorage.removeItem("localActiveSession");
+      fetchData();
+    } catch (err) {
+      console.error("Failed to complete local session:", err);
+      toast.error("Error saving focus session");
     }
   };
 
   // Saved workspace launch
   const handleLaunchWorkspace = (urls) => {
-    if (typeof chrome !== "undefined" && chrome.tabs) {
+    if (window.location.protocol === "chrome-extension:") {
       urls.forEach((url) => {
         const fullUrl = url.startsWith("http") ? url : `https://${url}`;
         chrome.tabs.create({ url: fullUrl });
       });
       toast.success("Workspace launched! Tabs opened.");
+    } else if (
+      extensionConnected &&
+      typeof chrome !== "undefined" &&
+      chrome.runtime &&
+      chrome.runtime.sendMessage
+    ) {
+      try {
+        chrome.runtime.sendMessage(
+          EXTENSION_ID,
+          { action: "openWorkspace", urls: urls },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              launchWorkspaceLocally(urls);
+            } else if (response?.status === "opened") {
+              toast.success("Workspace launched via Chrome Extension!");
+            }
+          },
+        );
+      } catch (e) {
+        launchWorkspaceLocally(urls);
+      }
     } else {
-      toast.error("Extension API not detected. Cannot open tabs.");
+      launchWorkspaceLocally(urls);
     }
+  };
+
+  const launchWorkspaceLocally = (urls) => {
+    urls.forEach((url) => {
+      const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+      window.open(fullUrl, "_blank");
+    });
+    toast.success("Workspace launched! Tabs opened in browser.");
   };
 
   // Save new workspace from suggestion
@@ -461,7 +808,10 @@ export default function DashboardPage() {
   // Behavioral Live Score
   const liveFocusScore = useMemo(() => {
     if (!activeSession) return 100;
-    const elapsed = activeSession.sessionDuration || 0;
+    const elapsed =
+      activeSession.sessionStart && typeof chrome === "undefined"
+        ? Math.max(0.1, (Date.now() - activeSession.sessionStart) / 1000 / 60)
+        : activeSession.sessionDuration || 0;
     const isCompleted =
       activeSession.completed || elapsed >= activeSession.targetDuration;
 
@@ -489,7 +839,7 @@ export default function DashboardPage() {
           completedBonus,
       ),
     );
-  }, [activeSession]);
+  }, [activeSession, elapsedText]);
 
   const stats = useMemo(() => {
     if (sessions.length === 0) {
@@ -599,14 +949,18 @@ export default function DashboardPage() {
       };
     }
 
-    const liveDeepWork = Math.max(
-      0,
-      (activeSession.sessionDuration || 0) - (activeSession.idleTime || 0),
-    );
+    const elapsed =
+      activeSession.sessionStart && typeof chrome === "undefined"
+        ? Math.max(0, (Date.now() - activeSession.sessionStart) / 1000 / 60)
+        : activeSession.sessionDuration || 0;
+
+    const liveDeepWork = Math.max(0, elapsed - (activeSession.idleTime || 0));
     return {
       focusScore: liveFocusScore,
-      deepWork: stats.totalDeepWork + liveDeepWork,
-      idleTime: stats.totalIdleTime + (activeSession.idleTime || 0),
+      deepWork: Math.round((stats.totalDeepWork + liveDeepWork) * 10) / 10,
+      idleTime:
+        Math.round((stats.totalIdleTime + (activeSession.idleTime || 0)) * 10) /
+        10,
       tabSwitches: stats.totalTabSwitches + (activeSession.tabSwitches || 0),
       productiveContextSwitches:
         stats.totalProductiveSwitches +
@@ -619,7 +973,7 @@ export default function DashboardPage() {
           ? activeSession.contextStabilityScore
           : 100,
     };
-  }, [stats, activeSession, liveFocusScore]);
+  }, [stats, activeSession, liveFocusScore, elapsedText]);
 
   // Smart Workspace detection logic based on active or today's sessions
   const suggestedWorkspace = useMemo(() => {
@@ -1091,7 +1445,9 @@ export default function DashboardPage() {
                 onSubmit={handleCreateCustomWorkspace}
                 className="p-4 border border-indigo-100 bg-indigo-50/30 rounded-xl mb-4 space-y-3"
               >
-                <h4 className="text-xs font-bold text-indigo-800">Create Custom Workspace</h4>
+                <h4 className="text-xs font-bold text-indigo-800">
+                  Create Custom Workspace
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">
@@ -1134,7 +1490,7 @@ export default function DashboardPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-3 py-1.5 bg-indigo-650 hover:bg-indigo-750 text-white rounded-lg font-semibold transition-colors shadow-sm"
+                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors shadow-sm"
                   >
                     Save Workspace
                   </button>
@@ -1158,10 +1514,16 @@ export default function DashboardPage() {
                       className="p-3 border border-slate-100 rounded-xl bg-slate-50 hover:bg-slate-100/50 transition-colors flex justify-between items-center group relative"
                     >
                       <div className="max-w-[60%]">
-                        <p className="text-xs font-semibold text-slate-800 truncate" title={ws.name}>
+                        <p
+                          className="text-xs font-semibold text-slate-800 truncate"
+                          title={ws.name}
+                        >
                           {ws.name}
                         </p>
-                        <p className="text-[10px] text-slate-450 mt-0.5 truncate" title={ws.urls.join(", ")}>
+                        <p
+                          className="text-[10px] text-slate-450 mt-0.5 truncate"
+                          title={ws.urls.join(", ")}
+                        >
                           {ws.urls.join(", ")}
                         </p>
                       </div>
@@ -1193,20 +1555,28 @@ export default function DashboardPage() {
               <div className="p-3.5 bg-gradient-to-br from-indigo-50/40 via-purple-50/20 to-slate-50/10 border border-indigo-100/40 rounded-xl">
                 <div className="flex items-center gap-2 mb-1.5 text-indigo-650">
                   <HiOutlineSparkles className="w-4 h-4" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider">Extension Suggestions</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider">
+                    Extension Suggestions
+                  </h4>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Connect your Chrome Extension and start a Focus Session. As you browse, MindForge analyzes your active tabs and generates workspace recommendations directly at the top of this card!
+                  Connect your Chrome Extension and start a Focus Session. As
+                  you browse, MindForge analyzes your active tabs and generates
+                  workspace recommendations directly at the top of this card!
                 </p>
               </div>
 
               <div className="p-3.5 bg-gradient-to-br from-slate-50 to-slate-100/40 border border-slate-150/40 rounded-xl">
                 <div className="flex items-center gap-2 mb-1.5 text-slate-700">
                   <HiOutlineGlobeAlt className="w-4 h-4 text-indigo-550" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider">Context Organization</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider">
+                    Context Organization
+                  </h4>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Creating separate workspaces lets you launch all documentation sites, GitHub repos, and AI helpers in one click, drastically reducing context-switching friction.
+                  Creating separate workspaces lets you launch all documentation
+                  sites, GitHub repos, and AI helpers in one click, drastically
+                  reducing context-switching friction.
                 </p>
               </div>
             </div>
@@ -1371,7 +1741,7 @@ export default function DashboardPage() {
               </div>
             </div>
           ) : (
-            <div className="relative border-l border-slate-150 pl-4 space-y-4 py-1.5 ml-2">
+            <div className="relative border-l border-slate-150 pl-4 space-y-4 py-1.5 ml-2 max-h-64 overflow-y-auto">
               {timelineData.map((item, idx) => (
                 <div key={idx} className="relative">
                   <div className="absolute -left-[21px] mt-1.5 w-2.5 h-2.5 bg-indigo-600 rounded-full border border-white" />
