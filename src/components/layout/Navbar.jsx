@@ -24,9 +24,9 @@ export default function Navbar() {
   const navLinks = user
     ? []
     : [
-        { to: '/#features', label: 'Features' },
-        { to: '/#how-it-works', label: 'How It Works' },
-        { to: '/#gamification', label: 'Gamification' },
+        { id: 'features', label: 'Features' },
+        { id: 'how-it-works', label: 'How It Works' },
+        { id: 'gamification', label: 'Gamification' },
       ];
 
   if (isDashboard) return null;
@@ -48,13 +48,24 @@ export default function Navbar() {
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => (
-              <a
-                key={link.to}
-                href={link.to}
-                className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-primary-600 rounded-lg hover:bg-primary-50 transition-all duration-200"
+              <button
+                key={link.id}
+                onClick={() => {
+                  const element = document.getElementById(link.id);
+                  if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    navigate('/');
+                    setTimeout(() => {
+                      const el = document.getElementById(link.id);
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                  }
+                }}
+                className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-primary-600 rounded-lg hover:bg-primary-50 transition-all duration-200 flex items-center"
               >
                 {link.label}
-              </a>
+              </button>
             ))}
           </div>
 
@@ -122,10 +133,25 @@ export default function Navbar() {
           >
             <div className="px-4 py-4 space-y-2">
               {navLinks.map((link) => (
-                <a key={link.to} href={link.to} onClick={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-primary-600 rounded-lg hover:bg-primary-50">
+                <button
+                  key={link.id}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    const element = document.getElementById(link.id);
+                    if (element) {
+                      element.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      navigate('/');
+                      setTimeout(() => {
+                        const el = document.getElementById(link.id);
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 100);
+                    }
+                  }}
+                  className="block w-full text-left px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-primary-600 rounded-lg hover:bg-primary-50"
+                >
                   {link.label}
-                </a>
+                </button>
               ))}
               <hr className="my-2 border-slate-100" />
               {user ? (

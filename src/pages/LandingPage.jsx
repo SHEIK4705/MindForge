@@ -6,6 +6,7 @@ import {
   HiOutlineLightningBolt, HiOutlineChartBar, HiOutlineShieldCheck,
   HiOutlineStar, HiOutlineEye, HiOutlineClock, HiOutlineArrowRight,
   HiOutlineDownload, HiOutlineFolderOpen, HiOutlinePuzzle, HiOutlineCheckCircle,
+  HiOutlineLightBulb, HiOutlineSearch,
 } from 'react-icons/hi';
 
 const fadeIn = {
@@ -22,6 +23,8 @@ const features = [
   { icon: HiOutlineLightningBolt, title: 'AI Productivity Coach', desc: 'Personalized tips based on your work habits and patterns.' },
   { icon: HiOutlineStar, title: 'Gamification', desc: 'Earn XP, unlock badges, and maintain streaks to stay motivated.' },
   { icon: HiOutlineClock, title: 'Deep Work Sessions', desc: 'Track and optimize your most productive work intervals.' },
+  { icon: HiOutlineLightBulb, title: 'Project Brain', desc: 'Save architectural decisions, notes, bookmarks, and references linked directly to your projects.' },
+  { icon: HiOutlineSearch, title: 'Ask Project Brain', desc: 'Query your project timeline with AI-style search and get instant structured answer matches.' },
 ];
 
 const testimonials = [
@@ -73,9 +76,15 @@ export default function LandingPage() {
             <Link to={user ? '/dashboard' : '/signup'} className="btn-primary text-base px-8 py-4 gap-2">
               {user ? 'Go to Dashboard' : 'Get Started Free'} <HiOutlineArrowRight className="w-4 h-4" />
             </Link>
-            <a href="#how-it-works" className="btn-secondary text-base px-8 py-4 gap-2">
+            <button
+              onClick={() => {
+                const el = document.getElementById('how-it-works');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="btn-secondary text-base px-8 py-4 gap-2 flex items-center justify-center"
+            >
               <HiOutlineDownload className="w-4 h-4" /> Install Extension
-            </a>
+            </button>
           </div>
 
           {/* Stats */}
@@ -111,7 +120,7 @@ export default function LandingPage() {
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((f, i) => (
               <motion.div
                 key={f.title}
@@ -148,7 +157,7 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <a
-                href="https://github.com/SHEIK4705/MindForge/releases/download/v1.0.0/dist.zip"
+                href="https://github.com/SHEIK4705/MindForge/releases/download/v1.0.0/mindforge-extension.zip"
                 className="btn-primary px-8 py-4 gap-2 text-base shadow-lg hover:shadow-primary-600/20"
               >
                 <HiOutlineDownload className="w-5 h-5" /> Download Extension Zip
@@ -171,7 +180,7 @@ export default function LandingPage() {
                 num: '1',
                 icon: HiOutlineDownload,
                 title: 'Download & Extract',
-                desc: 'Click the button above to download the compiled "dist.zip" archive. Extract it to a dedicated folder on your local drive.'
+                desc: 'Click the button above to download the compiled "mindforge-extension.zip" archive. Extract it to a dedicated folder on your local drive.'
               },
               {
                 num: '2',
@@ -183,7 +192,7 @@ export default function LandingPage() {
                 num: '3',
                 icon: HiOutlineFolderOpen,
                 title: 'Load Unpacked Extension',
-                desc: 'Click the "Load unpacked" button in the top-left corner, navigate to the extracted "dist" folder, and select it to install.'
+                desc: 'Click the "Load unpacked" button in the top-left corner, navigate to the extracted extension folder, and select it to install.'
               }
             ].map((step, i) => (
               <motion.div
@@ -323,9 +332,24 @@ export default function LandingPage() {
               <span className="text-lg font-bold text-white">MindForge AI</span>
             </div>
             <div className="flex gap-6 text-sm text-slate-400">
-              <a href="#features" className="hover:text-white transition-colors">Features</a>
-              <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
-              <a href="#gamification" className="hover:text-white transition-colors">Gamification</a>
+              <button
+                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-white transition-colors"
+              >
+                Features
+              </button>
+              <button
+                onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-white transition-colors"
+              >
+                How It Works
+              </button>
+              <button
+                onClick={() => document.getElementById('gamification')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-white transition-colors"
+              >
+                Gamification
+              </button>
             </div>
             <p className="text-sm text-slate-500">© 2026 MindForge AI. All rights reserved.</p>
           </div>
